@@ -84,7 +84,6 @@ fence-agents-sbd \\
 fence-agents-scsi \\
 fence-agents-shelly \\
 fence-agents-vbox \\
-fence-virt \\
 fence-agents-vmware \\
 fence-agents-vmware-rest \\
 fence-agents-vmware-soap \\
@@ -134,17 +133,6 @@ BuildRequires: python3-boto3
 %endif
 %endif
 
-# fence-virt
-%if 0%{?suse_version}
-%define nss_devel mozilla-nss-devel
-%define nspr_devel mozilla-nspr-devel
-%define systemd_units systemd
-%else
-%define nss_devel nss-devel
-%define nspr_devel nspr-devel
-%define systemd_units systemd-units
-%endif
-
 BuildRequires:  corosynclib-devel libvirt-devel
 BuildRequires:  libxml2-devel %{nss_devel} %{nspr_devel}
 BuildRequires:  flex bison libuuid-devel
@@ -178,7 +166,6 @@ CFLAGS="$(echo '%{optflags}')" make %{_smp_mflags}
 rm -rf %{buildroot}
 make install DESTDIR=%{buildroot}
 mkdir -p %{buildroot}/%{_unitdir}/
-install -m 0644 agents/virt/fence_virtd.service %{buildroot}/%{_unitdir}/
 # bytecompile Python source code in a non-standard location
 %if 0%{?fedora} || 0%{?centos} || 0%{?rhel}
 %py_byte_compile %{__python3} %{buildroot}%{_datadir}/fence
@@ -192,7 +179,6 @@ chmod 0755 %{buildroot}%{_datadir}/fence/*.py
 rm -rf %{buildroot}/usr/share/doc/fence-agents
 # remove .a files
 rm -f %{buildroot}/%{_libdir}/%{name}/*.*a
-rm -f %{buildroot}/%{_libdir}/fence-virt/*.*a
 
 %post
 ccs_update_schema > /dev/null 2>&1 ||:
@@ -1291,22 +1277,6 @@ Fence agent for IBM z/VM over IP.
 %files zvm
 %{_sbindir}/fence_zvmip
 %{_mandir}/man8/fence_zvmip.8*
-
-# fence-virt
-
-%package -n fence-virt
-Summary: A pluggable fencing framework for virtual machines
-Requires(post):	systemd-sysv %{systemd_units}
-Requires(preun):	%{systemd_units}
-Requires(postun):	%{systemd_units}
-%description -n fence-virt
-Fencing agent for virtual machines.
-%files -n fence-virt
-%doc agents/virt/docs/*
-%{_sbindir}/fence_virt
-%{_sbindir}/fence_xvm
-%{_mandir}/man8/fence_virt.*
-%{_mandir}/man8/fence_xvm.*
 
 %package -n fence-virtd
 Summary: Daemon which handles requests from fence-virt
